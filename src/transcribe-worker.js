@@ -1,7 +1,10 @@
 import { pipeline, env } from "@huggingface/transformers";
 
-env.remoteHost = "https://hf-mirror.com/";
+env.allowRemoteModels = false;
+env.allowLocalModels = true;
+env.localModelPath = new URL("./models/", self.location.href).href;
 env.backends.onnx.wasm.wasmPaths = new URL("./wasm/", self.location.href).href;
+env.backends.onnx.wasm.numThreads = 1;
 let transcriber;
 
 self.onmessage = async (event) => {
