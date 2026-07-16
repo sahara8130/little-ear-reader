@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>小耳朵点读 · 英语句子练习</title>
+  <style>
+    :root { --ink:#26332f; --muted:#708079; --paper:#fbfaf4; --card:#fffef9; --leaf:#3d745f; --leaf2:#dcebe0; --sun:#f2bd63; --coral:#e98368; --line:#dfe5dc; --shadow:0 18px 55px rgba(44,65,56,.12); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(circle at 90% 5%,#f6dfb8 0,transparent 30%),linear-gradient(150deg,#eef3e8 0%,var(--paper) 45%,#f7eee4 100%); font-family:-apple-system,"SF Pro Text","PingFang SC","Noto Sans SC",sans-serif; }
+    button,input,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .shell { width:min(1180px,100%); margin:auto; min-height:100vh; padding:28px clamp(16px,4vw,54px) 40px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:24px; }
+    .brand { display:flex; align-items:center; gap:13px; }
+    .mark { width:42px; height:42px; border-radius:50% 45% 48% 42%; background:var(--leaf); position:relative; box-shadow:inset -8px -5px 0 rgba(255,255,255,.12); transform:rotate(-7deg); }
+    .mark:after { content:""; position:absolute; width:13px; height:18px; border:3px solid white; border-left:0; border-radius:0 15px 15px 0; left:15px; top:10px; transform:rotate(10deg); }
+    .brand h1 { font-family:"Songti SC","Noto Serif SC",serif; font-size:22px; margin:0; letter-spacing:.03em; }
+    .brand p { margin:2px 0 0; color:var(--muted); font-size:12px; }
+    .setup-link { border:0; background:transparent; color:var(--leaf); padding:10px 2px; font-weight:700; }
+    .empty { min-height:calc(100vh - 140px); display:grid; place-items:center; }
+    .welcome { width:min(700px,100%); padding:clamp(28px,6vw,64px); border:1px solid rgba(255,255,255,.8); border-radius:38px 38px 38px 12px; background:rgba(255,254,249,.82); backdrop-filter:blur(18px); box-shadow:var(--shadow); text-align:center; }
+    .eyebrow { color:var(--leaf); font-size:13px; font-weight:800; letter-spacing:.16em; }
+    .welcome h2 { font:700 clamp(31px,6vw,54px)/1.2 "Songti SC","Noto Serif SC",serif; margin:15px 0 12px; }
+    .welcome .desc { color:var(--muted); font-size:16px; line-height:1.8; margin:0 auto 28px; max-width:480px; }
+    .upload { display:inline-flex; min-height:58px; align-items:center; justify-content:center; gap:12px; padding:0 28px; border:0; border-radius:18px; background:var(--leaf); color:#fff; font-weight:800; box-shadow:0 10px 24px rgba(61,116,95,.26); transition:.2s ease; }
+    .upload:hover { transform:translateY(-2px); }
+    .upload small { font-weight:500; opacity:.72; }
+    .privacy { margin-top:18px; color:#89938e; font-size:12px; }
+    #file { display:none; }
+    .app { display:none; grid-template-columns:minmax(0,1fr) 340px; gap:24px; align-items:start; }
+    .stage,.panel { background:rgba(255,254,249,.9); border:1px solid rgba(255,255,255,.85); box-shadow:var(--shadow); }
+    .stage { border-radius:32px 32px 32px 10px; padding:clamp(20px,4vw,40px); min-height:650px; display:flex; flex-direction:column; }
+    .video-wrap { position:relative; border-radius:20px; overflow:hidden; background:#24322d; aspect-ratio:16/7; }
+    video { width:100%; height:100%; display:block; object-fit:contain; }
+    .now { flex:1; display:grid; place-items:center; text-align:center; padding:32px 10px 20px; }
+    .sentence { font:700 clamp(30px,5.2vw,60px)/1.22 Georgia,"Times New Roman",serif; letter-spacing:-.02em; text-wrap:balance; max-width:830px; margin:0; }
+    .hint { color:var(--muted); margin:15px 0 0; min-height:24px; }
+    .progress { height:7px; background:#e6ebe4; overflow:hidden; border-radius:10px; margin:5px 0 20px; }
+    .progress > i { display:block; height:100%; width:0; background:var(--sun); border-radius:inherit; transition:width .15s linear; }
+    .controls { display:grid; grid-template-columns:1fr 1.5fr 1fr; gap:12px; }
+    .ctrl { min-height:58px; border:1px solid var(--line); border-radius:17px; background:#fff; color:var(--ink); font-weight:750; }
+    .ctrl.primary { background:var(--leaf); border-color:var(--leaf); color:#fff; font-size:17px; }
+    .ctrl.active { background:#f8e4b8; border-color:#e6c27a; }
+    .subcontrols { display:flex; justify-content:center; gap:10px; margin-top:12px; }
+    .pill { border:0; border-radius:999px; background:#edf2eb; color:#53645d; padding:9px 15px; font-size:13px; font-weight:700; }
+    .pill.active { background:var(--leaf2); color:var(--leaf); }
+    .panel { border-radius:25px; padding:20px; max-height:calc(100vh - 120px); overflow:auto; position:sticky; top:20px; }
+    .panel-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .panel h3 { font-size:15px; margin:0; }
+    .count { color:var(--muted); font-size:12px; }
+    .list { display:grid; gap:9px; }
+    .item { display:grid; grid-template-columns:34px 1fr auto; gap:9px; align-items:center; width:100%; text-align:left; padding:11px; border:1px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); }
+    .item.current { background:#e8f0e8; border-color:#a9c4b4; }
+    .num { width:30px; height:30px; border-radius:10px; display:grid; place-items:center; background:#f1f2eb; color:#718078; font-size:12px; font-weight:800; }
+    .item.current .num { background:var(--leaf); color:#fff; }
+    .item-text { min-width:0; }
+    .item-en { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:Georgia,serif; font-weight:700; }
+    .item-time { color:#8c9691; font-size:11px; margin-top:3px; }
+    .edit-btn { border:0; background:transparent; color:#7d8c85; padding:8px; }
+    .add { width:100%; margin-top:12px; min-height:44px; border:1px dashed #aebdb5; border-radius:13px; color:var(--leaf); background:transparent; font-weight:800; }
+    dialog { width:min(610px,calc(100% - 28px)); border:0; border-radius:26px; padding:0; color:var(--ink); box-shadow:0 30px 90px rgba(25,39,33,.28); }
+    dialog::backdrop { background:rgba(32,44,39,.42); backdrop-filter:blur(4px); }
+    .modal { padding:27px; }
+    .modal h3 { margin:0 0 6px; font-size:22px; }
+    .modal p { color:var(--muted); font-size:13px; line-height:1.65; margin:0 0 20px; }
+    label { display:block; font-size:12px; font-weight:800; color:#52615b; margin:14px 0 7px; }
+    textarea,input[type="text"],input[type="number"] { width:100%; border:1px solid #d7ded7; border-radius:12px; background:#fafbf7; padding:12px 13px; color:var(--ink); outline:none; }
+    textarea:focus,input:focus { border-color:var(--leaf); box-shadow:0 0 0 3px rgba(61,116,95,.1); }
+    textarea { min-height:124px; resize:vertical; }
+    .times { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
+    .modal-actions button { border:0; border-radius:12px; padding:11px 17px; font-weight:800; }
+    .cancel { background:#edf0eb; color:#59655f; }
+    .save { background:var(--leaf); color:white; }
+    .danger { margin-right:auto; background:#f8e4df; color:#a24e3e; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); padding:11px 18px; border-radius:99px; background:#26332f; color:white; opacity:0; pointer-events:none; transition:.25s; font-size:13px; z-index:5; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .recognizing { position:fixed; inset:0; display:none; place-items:center; padding:22px; background:rgba(38,51,47,.62); backdrop-filter:blur(8px); z-index:10; }
+    .recognizing.show { display:grid; }
+    .recognize-card { width:min(480px,100%); padding:34px; border-radius:28px 28px 28px 10px; background:var(--card); box-shadow:0 30px 90px rgba(20,30,26,.3); text-align:center; }
+    .soundwave { height:56px; display:flex; align-items:center; justify-content:center; gap:7px; margin-bottom:18px; }
+    .soundwave i { width:6px; height:18px; border-radius:9px; background:var(--leaf); animation:wave 1s ease-in-out infinite; }
+    .soundwave i:nth-child(2),.soundwave i:nth-child(6){animation-delay:.12s}.soundwave i:nth-child(3),.soundwave i:nth-child(5){animation-delay:.24s}.soundwave i:nth-child(4){animation-delay:.36s}
+    @keyframes wave { 0%,100%{height:14px;opacity:.45}50%{height:52px;opacity:1} }
+    .recognize-card h3 { font:700 26px/1.3 "Songti SC","Noto Serif SC",serif; margin:0 0 9px; }
+    .recognize-card p { color:var(--muted); line-height:1.7; margin:0; }
+    .model-progress { height:8px; border-radius:10px; overflow:hidden; background:#e5ebe4; margin:22px 0 10px; }
+    .model-progress i { display:block; width:5%; height:100%; border-radius:inherit; background:var(--sun); transition:width .3s; }
+    .recognize-status { font-size:12px; color:#7b8983; min-height:18px; }
+    .recognize-actions { display:flex; justify-content:center; gap:10px; margin-top:18px; }
+    .recognize-cancel,.recognize-retry { min-height:44px; border:0; border-radius:12px; font-weight:800; padding:9px 16px; }
+    .recognize-cancel { background:#edf0eb; color:#5f6c66; }
+    .recognize-retry { display:none; background:var(--leaf); color:#fff; }
+    @media(max-width:850px){ .app{grid-template-columns:1fr}.panel{position:static;max-height:none}.stage{min-height:560px}.video-wrap{aspect-ratio:16/9} }
+    @media(max-width:520px){ .shell{padding:17px 12px 28px}.brand p{display:none}.stage{padding:16px;border-radius:23px 23px 23px 8px;min-height:520px}.video-wrap{border-radius:14px}.now{padding:28px 4px 18px}.controls{grid-template-columns:1fr 1.3fr 1fr;gap:7px}.ctrl{min-height:54px;font-size:12px}.ctrl.primary{font-size:14px}.panel{border-radius:20px}.welcome{padding:38px 20px;border-radius:28px 28px 28px 9px} }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="brand"><div class="mark"></div><div><h1>小耳朵点读</h1><p>把长视频，变成一句一句的练习</p></div></div><button class="setup-link" id="changeVideo" hidden>更换视频</button></header>
+    <section class="empty" id="empty"><div class="welcome"><div class="eyebrow">ENGLISH LISTEN & REPEAT</div><h2>上传视频，<br>自动变成点读句子。</h2><p class="desc">选择老师的视频，系统会使用精确英语模型识别并按句子切分。识别完成后，孩子点哪一句就听哪一句。</p><label class="upload" for="file">选择视频并自动识别 <small>MP4 / MOV</small></label><input id="file" type="file" accept="video/*"><div class="privacy">视频画面不会上传；声音将发送到云端识别，识别完成后不会主动保存</div></div></section>
+    <section class="app" id="app" data-screen-label="点读练习主界面">
+      <div class="stage">
+        <div class="video-wrap"><video id="video" playsinline controls></video></div>
+        <div class="now"><div><p class="sentence" id="sentence" lang="en">Ready to listen?</p><p class="hint" id="hint">先在右侧加入今天要练的句子</p></div></div>
+        <div class="progress"><i id="progressBar"></i></div>
+        <div class="controls"><button class="ctrl" id="prev">上一句</button><button class="ctrl primary" id="play">播放这一句</button><button class="ctrl" id="next">下一句</button></div>
+        <div class="subcontrols"><button class="pill" id="speed">慢速 0.75×</button><button class="pill" id="loop">单句循环</button></div>
+      </div>
+      <aside class="panel"><div class="panel-top"><h3>自动识别的句子</h3><span class="count" id="count">0 句</span></div><div class="list" id="list"></div><button class="add" id="batchAdd">识别有误？手动补充句子</button></aside>
+    </section>
+  </main>
+  <dialog id="batchDialog"><form class="modal" method="dialog"><h3>加入今天的句子</h3><p>每行粘贴一句英文。系统会根据视频总时长先平均切分，你可以随后边听边微调时间。</p><label for="lines">英文句子（每行一句）</label><textarea id="lines" placeholder="Hello, everyone!&#10;What color is it?&#10;It is yellow."></textarea><label for="hints">中文提示（选填，每行一句）</label><textarea id="hints" placeholder="大家好！&#10;它是什么颜色？&#10;它是黄色的。"></textarea><div class="modal-actions"><button class="cancel" value="cancel">取消</button><button class="save" id="createCards" value="default">生成点读卡片</button></div></form></dialog>
+  <dialog id="editDialog"><form class="modal" method="dialog"><h3>编辑这一句</h3><p>播放视频，在合适的位置暂停，然后点击“取当前时间”，校准会更快。</p><label for="editText">英文句子</label><input id="editText" type="text"><label for="editHint">中文提示</label><input id="editHint" type="text"><div class="times"><div><label for="editStart">开始时间（秒）</label><input id="editStart" type="number" min="0" step="0.1"><button class="pill" id="getStart" type="button">取当前时间</button></div><div><label for="editEnd">结束时间（秒）</label><input id="editEnd" type="number" min="0" step="0.1"><button class="pill" id="getEnd" type="button">取当前时间</button></div></div><div class="modal-actions"><button class="danger" id="deleteCard" type="button">删除</button><button class="cancel" value="cancel">取消</button><button class="save" id="saveEdit" value="default">保存</button></div></form></dialog>
+  <div class="toast" id="toast"></div>
+  <section class="recognizing" id="recognizing" aria-live="polite"><div class="recognize-card"><div class="soundwave" id="soundwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3 id="recognizeTitle">正在听老师说英语…</h3><p id="recognizeDesc">正在从视频中提取声音，请不要关闭页面。</p><div class="model-progress"><i id="modelProgress"></i></div><div class="recognize-status" id="recognizeStatus">准备识别</div><div class="recognize-actions"><button class="recognize-cancel" id="recognizeCancel">更换视频</button><button class="recognize-retry" id="recognizeRetry">重新识别</button></div></div></section>
+  <script>
+    const $=s=>document.querySelector(s); const video=$('#video'); let cards=[]; let current=0; let looping=false; let slow=false; let editing=-1; let worker=null; let sourceFile=null;
+    const saved=JSON.parse(localStorage.getItem('little-ear-cards')||'null'); if(saved?.cards) cards=saved.cards;
+    function fmt(n){const m=Math.floor(n/60),s=Math.max(0,n-m*60);return `${m}:${s.toFixed(1).padStart(4,'0')}`}
+    function persist(){localStorage.setItem('little-ear-cards',JSON.stringify({cards,current}));}
+    function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1700)}
+    function render(){ $('#count').textContent=`${cards.length} 句`; $('#list').innerHTML=cards.map((c,i)=>`<button class="item ${i===current?'current':''}" data-i="${i}"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="item-text"><span class="item-en" lang="en">${escapeHtml(c.text)}</span><span class="item-time">${fmt(c.start)} — ${fmt(c.end)}</span></span><span class="edit-btn" data-edit="${i}">编辑</span></button>`).join(''); const c=cards[current]; $('#sentence').textContent=c?.text||'Ready to listen?';$('#hint').textContent=c?.hint||'先加入今天要练的句子'; document.querySelectorAll('.item').forEach(b=>b.onclick=e=>{const ed=e.target.closest('[data-edit]');if(ed){openEdit(+ed.dataset.edit);return}select(+b.dataset.i,true)});persist();}
+    function escapeHtml(s=''){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+    function select(i,play=false){if(!cards.length)return;current=(i+cards.length)%cards.length;const c=cards[current];video.currentTime=c.start;render();if(play) playCurrent();}
+    function playCurrent(){const c=cards[current];if(!c)return toast('请先加入句子');video.currentTime=c.start;video.playbackRate=slow?.75:1;video.play();$('#play').textContent='暂停';}
+    function showRecognizing(show){$('#recognizing').classList.toggle('show',show)}
+    function setRecognitionProgress(percent,status,title,desc){if(Number.isFinite(percent))$('#modelProgress').style.width=`${Math.max(4,Math.min(100,percent))}%`;if(status)$('#recognizeStatus').textContent=status;if(title)$('#recognizeTitle').textContent=title;if(desc)$('#recognizeDesc').textContent=desc;}
+    async function extractAudio(file){setRecognitionProgress(6,'正在读取视频…','正在准备声音…','视频仍只保留在这台设备上。');const buffer=await file.arrayBuffer();const Ctx=window.AudioContext||window.webkitAudioContext;const ctx=new Ctx({sampleRate:16000});const decoded=await ctx.decodeAudioData(buffer.slice(0));const frames=Math.ceil(decoded.duration*16000);const offline=new OfflineAudioContext(1,frames,16000);const source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start();const rendered=await offline.startRendering();await ctx.close();return rendered.getChannelData(0).slice();}
+    function wordsToCards(chunks,duration){const words=(chunks||[]).filter(x=>x.text?.trim()&&Array.isArray(x.timestamp)).map(x=>({text:x.text.trim(),start:Number(x.timestamp[0])||0,end:Number(x.timestamp[1])||Number(x.timestamp[0])+.4}));if(!words.length)return[];const out=[];let group=[];const flush=()=>{if(!group.length)return;out.push({text:group.map((w,i)=>(i&&/^[,.;!?]/.test(w.text)?'':' ')+w.text).join('').replace(/\s+([,.;!?])/g,'$1').trim(),hint:'',start:Math.max(0,group[0].start-.18),end:Math.min(duration,group[group.length-1].end+.28)});group=[]};for(const word of words){const prev=group[group.length-1];if(prev&&(word.start-prev.end>1.15||word.start-group[0].start>11))flush();group.push(word);if(/[.!?]$/.test(word.text))flush();}flush();return out.filter(x=>x.text.length>1&&x.end>x.start);}
+    async function autoTranscribe(file){showRecognizing(true);$('#recognizeRetry').style.display='none';$('#soundwave').style.opacity='1';setRecognitionProgress(4,'准备识别','正在听老师说英语…','正在从视频中提取声音，请不要关闭页面。');try{const audio=await extractAudio(file);setRecognitionProgress(22,'正在加载本地英语识别模型…','正在识别每一句…','首次识别会下载并缓存模型，请稍等。');const response=await fetch('/api/transcribe',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:audio.buffer});const result=await response.json();if(!response.ok)throw new Error(result.error||'本地识别服务错误');setRecognitionProgress(86,'正在按停顿和标点切分句子…');cards=wordsToCards(result.chunks,video.duration);if(!cards.length)throw new Error('没有识别到清晰的英文句子');current=0;render();select(0,false);setRecognitionProgress(100,`已识别 ${cards.length} 句`,'识别完成','马上进入点读练习。');setTimeout(()=>showRecognizing(false),650);toast(`已自动生成 ${cards.length} 个点读句子`);}catch(error){recognitionFailed(error.message)}}
+    function recognitionFailed(message){worker?.terminate();$('#soundwave').style.opacity='.25';$('#recognizeRetry').style.display='inline-flex';setRecognitionProgress(100,'请检查网络后重试','这次没有识别成功','视频无需重新选择。点击“重新识别”再试一次。');console.warn('Recognition failed:',message)}
+    $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;sourceFile=f;cards=[];video.src=URL.createObjectURL(f);$('#empty').style.display='none';$('#app').style.display='grid';$('#changeVideo').hidden=false;video.onloadedmetadata=()=>{render();autoTranscribe(f);};};
+    $('#recognizeCancel').onclick=()=>{worker?.terminate();showRecognizing(false);$('#file').click()};
+    $('#recognizeRetry').onclick=()=>{if(sourceFile)autoTranscribe(sourceFile)};
+    $('#changeVideo').onclick=()=>$('#file').click(); $('#batchAdd').onclick=()=>$('#batchDialog').showModal();
+    $('#createCards').onclick=e=>{e.preventDefault();const lines=$('#lines').value.split(/\n+/).map(x=>x.trim()).filter(Boolean),hints=$('#hints').value.split(/\n+/).map(x=>x.trim());if(!lines.length)return toast('请先粘贴英文句子');const duration=Number.isFinite(video.duration)?video.duration:lines.length*4;const gap=duration/lines.length;cards=lines.map((text,i)=>({text,hint:hints[i]||'',start:+(i*gap).toFixed(1),end:+((i+1)*gap).toFixed(1)}));current=0;$('#batchDialog').close();render();select(0,false);toast('点读卡片已生成');};
+    $('#play').onclick=()=>{if(video.paused)playCurrent();else{video.pause();$('#play').textContent='继续播放'}}; $('#prev').onclick=()=>select(current-1,true);$('#next').onclick=()=>select(current+1,true);
+    $('#speed').onclick=()=>{slow=!slow;video.playbackRate=slow?.75:1;$('#speed').classList.toggle('active',slow);toast(slow?'已开启慢速':'已恢复正常速度')};
+    $('#loop').onclick=()=>{looping=!looping;$('#loop').classList.toggle('active',looping);toast(looping?'这一句会自动重复':'已关闭循环')};
+    video.ontimeupdate=()=>{const c=cards[current];if(!c)return;const ratio=Math.max(0,Math.min(1,(video.currentTime-c.start)/(c.end-c.start||1)));$('#progressBar').style.width=`${ratio*100}%`;localStorage.setItem('little-ear-position',String(video.currentTime));if(video.currentTime>=c.end){if(looping)playCurrent();else{video.pause();video.currentTime=c.end;$('#play').textContent='再听一次'}}}; video.onpause=()=>{if($('#play').textContent==='暂停')$('#play').textContent='继续播放'};
+    function openEdit(i){editing=i;const c=cards[i];$('#editText').value=c.text;$('#editHint').value=c.hint||'';$('#editStart').value=c.start;$('#editEnd').value=c.end;$('#editDialog').showModal()}
+    $('#getStart').onclick=()=>$('#editStart').value=video.currentTime.toFixed(1);$('#getEnd').onclick=()=>$('#editEnd').value=video.currentTime.toFixed(1);
+    $('#saveEdit').onclick=e=>{e.preventDefault();const start=+$('#editStart').value,end=+$('#editEnd').value;if(end<=start)return toast('结束时间要晚于开始时间');cards[editing]={text:$('#editText').value.trim()||'Untitled sentence',hint:$('#editHint').value.trim(),start,end};$('#editDialog').close();current=editing;render();select(current,false);toast('已经保存')};
+    $('#deleteCard').onclick=()=>{cards.splice(editing,1);current=Math.min(current,cards.length-1);$('#editDialog').close();render();toast('已删除')}; render();
+  </script>
+</body>
+</html>

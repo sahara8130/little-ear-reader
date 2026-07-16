@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: little-ear-reader
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: HF_ENDPOINT
+        value: https://hf-mirror.com/
